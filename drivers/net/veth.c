@@ -435,11 +435,14 @@ static int veth_xdp_xmit(struct net_device *dev, int n,
 	struct veth_priv *rcv_priv, *priv = netdev_priv(dev);
 	int i, ret = -ENXIO, drops = 0;
 	struct net_device *rcv;
+	int i, ret, drops = n;
 	unsigned int max_len;
 	struct veth_rq *rq;
 
-	if (unlikely(flags & ~XDP_XMIT_FLAGS_MASK))
-		return -EINVAL;
+	if (unlikely(flags & ~XDP_XMIT_FLAGS_MASK)) {
+		ret = -EINVAL;
+		goto drop;
+	}
 
 	rcu_read_lock();
 	rcv = rcu_dereference(priv->peer);
@@ -455,6 +458,7 @@ static int veth_xdp_xmit(struct net_device *dev, int n,
 	if (!rcu_access_pointer(rq->xdp_prog))
 		goto out;
 
+	drops = 0;
 	max_len = rcv->mtu + rcv->hard_header_len + VLAN_HLEN;
 
 	spin_lock(&rq->xdp_ring.producer_lock);
