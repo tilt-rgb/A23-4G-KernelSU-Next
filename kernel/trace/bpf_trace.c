@@ -21,6 +21,8 @@
 
 #include <asm/tlb.h>
 
+#include <asm/tlb.h>
+
 #include "trace_probe.h"
 #include "trace.h"
 
