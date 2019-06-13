@@ -53,6 +53,8 @@ struct veth_rq_stats {
 	struct u64_stats_sync	syncp;
 };
 
+#define VETH_XDP_TX_BULK_SIZE	16
+
 struct veth_rq_stats {
 	u64			xdp_packets;
 	u64			xdp_bytes;
