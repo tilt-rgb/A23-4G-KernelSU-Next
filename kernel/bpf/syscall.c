@@ -2062,6 +2062,8 @@ bpf_prog_load_check_attach(enum bpf_prog_type prog_type,
 			return -EINVAL;
 		fallthrough;
 	default:
+		if (btf_id)
+			return -EINVAL;
 		return 0;
 	}
 }
