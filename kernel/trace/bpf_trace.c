@@ -154,7 +154,7 @@ static const struct bpf_func_proto bpf_override_return_proto = {
 static __always_inline int
 bpf_probe_read_user_common(void *dst, u32 size, const void __user *unsafe_ptr)
 {
-	int ret;
+	int ret = probe_user_read(dst, unsafe_ptr, size);
 
 	ret = security_locked_down(LOCKDOWN_BPF_READ);
 	if (ret < 0)
