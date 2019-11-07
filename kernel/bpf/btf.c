@@ -4674,6 +4674,9 @@ error:
 		if (off + size <= moff)
 			/* won't find anything, field is already too far */
 			break;
+		/* In case of "off" is pointing to holes of a struct */
+		if (off < moff)
+			continue;
 
 		if (btf_member_bitfield_size(t, member)) {
 			u32 end_bit = btf_member_bit_offset(t, member) +
