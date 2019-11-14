@@ -246,7 +246,7 @@ struct jit_context {
 static void push_callee_regs(u8 **pprog, bool *callee_regs_used)
 {
 	u8 *prog = *pprog;
-	int cnt = 0;
+	int cnt = X86_CALL_SIZE;
 
 	if (callee_regs_used[0])
 		EMIT1(0x53);         /* push rbx */
