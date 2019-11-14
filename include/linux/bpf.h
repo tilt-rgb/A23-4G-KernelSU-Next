@@ -1475,6 +1475,7 @@ int btf_distill_func_proto(struct bpf_verifier_log *log,
 			   const struct btf_type *func_proto,
 			   const char *func_name,
 			   struct btf_func_model *m);
+int btf_check_func_arg_match(struct bpf_verifier_env *env, int subprog);
 
 static inline bool unprivileged_ebpf_enabled(void)
 {
