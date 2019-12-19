@@ -5580,6 +5580,7 @@ record_func_key(struct bpf_verifier_env *env, struct bpf_call_arg_meta *meta,
 	struct bpf_map *map = meta->map_ptr;
 	struct tnum range;
 	u64 val;
+	int err;
 
 	if (func_id != BPF_FUNC_tail_call)
 		return 0;
@@ -5595,6 +5596,10 @@ record_func_key(struct bpf_verifier_env *env, struct bpf_call_arg_meta *meta,
 		bpf_map_key_store(aux, BPF_MAP_KEY_POISON);
 		return 0;
 	}
+
+	err = mark_chain_precision(env, BPF_REG_3);
+	if (err)
+		return err;
 
 	val = reg->var_off.value;
 	if (bpf_map_key_unseen(aux))
