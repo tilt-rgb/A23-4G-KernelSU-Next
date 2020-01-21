@@ -12433,6 +12433,9 @@ int bpf_check_attach_target(struct bpf_verifier_log *log,
 				btf_id);
 			return -EINVAL;
 		}
+		if (prog_extension &&
+		    btf_check_type_match(env, prog, btf, t))
+			return -EINVAL;
 		t = btf_type_by_id(btf, t->type);
 		if (!btf_type_is_func_proto(t))
 			return -EINVAL;
@@ -12687,10 +12690,6 @@ int bpf_check(struct bpf_prog **prog, union bpf_attr *attr,
 		ret = PTR_ERR(btf_vmlinux);
 		goto skip_full_check;
 	}
-
-	ret = check_attach_btf_id(env);
-	if (ret)
-		goto skip_full_check;
 
 	env->strict_alignment = !!(attr->prog_flags & BPF_F_STRICT_ALIGNMENT);
 	if (!IS_ENABLED(CONFIG_HAVE_EFFICIENT_UNALIGNED_ACCESS))
