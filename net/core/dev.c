@@ -8742,6 +8742,13 @@ int dev_change_xdp_fd(struct net_device *dev, struct netlink_ext_ack *extack,
 			old_prog = NULL;
 			goto err_out;
 		}
+
+		if (prog->expected_attach_type == BPF_XDP_DEVMAP) {
+			NL_SET_ERR_MSG(extack, "BPF_XDP_DEVMAP programs can not be attached to a device");
+			bpf_prog_put(prog);
+			return -EINVAL;
+		}
+
 	}
 
 	err = dev_xdp_attach(dev, extack, NULL, new_prog, old_prog, flags);
