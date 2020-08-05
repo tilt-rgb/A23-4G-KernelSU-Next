@@ -170,6 +170,15 @@ int bpf_iter_map_fill_link_info(const struct bpf_iter_aux_info *aux,
 {
 	info->iter.map.map_id = aux->map->id;
 	return 0;
+
+put_map:
+	bpf_map_put_with_uref(map);
+	return err;
+}
+
+static void bpf_iter_detach_map(struct bpf_iter_aux_info *aux)
+{
+	bpf_map_put_with_uref(aux->map);
 }
 
 DEFINE_BPF_ITER_FUNC(bpf_map_elem, struct bpf_iter_meta *meta,
