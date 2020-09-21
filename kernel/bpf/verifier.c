@@ -4784,6 +4784,10 @@ skip_type_check:
 		meta->ref_obj_id = reg->ref_obj_id;
 	}
 
+	err = check_reg_type(env, regno, compatible);
+	if (err)
+		return err;
+
 	if (type == PTR_TO_BTF_ID) {
 		const u32 *btf_id = fn->arg_btf_id[arg];
 
