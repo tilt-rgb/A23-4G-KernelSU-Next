@@ -5837,8 +5837,8 @@ int btf_prepare_func_args(struct bpf_verifier_env *env, int subprog,
 	return 0;
 }
 
-void btf_type_seq_show(const struct btf *btf, u32 type_id, void *obj,
-		       struct seq_file *m)
+static void btf_type_show(const struct btf *btf, u32 type_id, void *obj,
+			  struct btf_show *show)
 {
 	(void) btf_type_seq_show_flags(btf, type_id, obj, m,
 				       BTF_SHOW_NONAME | BTF_SHOW_COMPACT |
