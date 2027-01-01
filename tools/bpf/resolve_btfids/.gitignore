@@ -1,0 +1,9 @@
+/fixdep
+/resolve_btfids
+/libbpf/feature/
+/libbpf/staticobjs/
+/libbpf/sharedobjs/
+/libbpf/include/bpf/
+/libbpf/libbpf.a
+/libbpf/libbpf.so*
+/libbpf/libbpf.pc
