@@ -149,6 +149,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ needs.prepare-matrix.outputs.tag }}
+          target_commitish: ${{ github.sha }}
           name: Mantegh-Mandan Kernel (root + nonroot)
           make_latest: true
           body: |
