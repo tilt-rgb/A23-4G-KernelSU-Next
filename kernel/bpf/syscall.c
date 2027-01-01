@@ -2009,25 +2009,6 @@ bpf_prog_load_check_attach(enum bpf_prog_type prog_type,
 		return -EINVAL;
 
 	switch (prog_type) {
-	case BPF_PROG_TYPE_TRACING:
-		if (btf_id > BTF_MAX_TYPE)
-			return -EINVAL;
-
-		switch (prog_type) {
-		case BPF_PROG_TYPE_TRACING:
-		case BPF_PROG_TYPE_STRUCT_OPS:
-		case BPF_PROG_TYPE_EXT:
-			break;
-		default:
-			return -EINVAL;
-		}
-	}
-
-	if (prog_fd && prog_type != BPF_PROG_TYPE_TRACING &&
-	    prog_type != BPF_PROG_TYPE_EXT)
-		return -EINVAL;
-
-	switch (prog_type) {
 	case BPF_PROG_TYPE_CGROUP_SOCK:
 		switch (expected_attach_type) {
 		case BPF_CGROUP_INET_SOCK_CREATE:
@@ -2520,15 +2501,7 @@ int bpf_link_settle(struct bpf_link_primer *primer)
 
 int bpf_link_new_fd(struct bpf_link *link)
 {
-	int id;
-
-	idr_preload(GFP_KERNEL);
-	spin_lock_bh(&link_idr_lock);
-	id = idr_alloc_cyclic(&link_idr, link, 1, INT_MAX, GFP_ATOMIC);
-	spin_unlock_bh(&link_idr_lock);
-	idr_preload_end();
-
-	return id;
+	return anon_inode_getfd("bpf_link", &bpf_link_fops, link, O_CLOEXEC);
 }
 
 struct bpf_link *bpf_link_get_from_fd(u32 ufd)

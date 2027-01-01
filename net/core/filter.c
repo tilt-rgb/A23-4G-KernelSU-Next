@@ -4542,7 +4542,8 @@ static inline u64 __bpf_sk_cgroup_id(struct sock *sk)
 	if (!sk || !sk_fullsock(sk))
 		return 0;
 
-	return __bpf_sk_cgroup_id(sk);
+	cgrp = sock_cgroup_ptr(&sk->sk_cgrp_data);
+	return cgroup_id(cgrp);
 }
 
 BPF_CALL_1(bpf_skb_cgroup_id, const struct sk_buff *, skb)

@@ -456,39 +456,6 @@ enum bpf_stats_type {
 	BPF_STATS_RUN_TIME = 0,
 };
 
-/* Zero-initialize hash function seed. This should only be used for testing. */
-	BPF_F_ZERO_SEED		= (1U << 6),
-
-/* Flags for accessing BPF object from program side. */
-	BPF_F_RDONLY_PROG	= (1U << 7),
-	BPF_F_WRONLY_PROG	= (1U << 8),
-
-/* Clone map from listener for newly accepted socket */
-	BPF_F_CLONE		= (1U << 9),
-
-/* Enable memory-mapping BPF map */
-	BPF_F_MMAPABLE		= (1U << 10),
-};
-
-/* Flags for BPF_PROG_QUERY. */
-
-/* Query effective (directly attached + inherited from ancestor cgroups)
- * programs that will be executed for events within a cgroup.
- * attach_flags with this flag are returned only for directly attached programs.
- */
-#define BPF_F_QUERY_EFFECTIVE	(1U << 0)
-
-/* Flags for BPF_PROG_TEST_RUN */
-
-/* If set, run the test on the cpu specified by bpf_attr.test.cpu */
-#define BPF_F_TEST_RUN_ON_CPU	(1U << 0)
-
-/* type for BPF_ENABLE_STATS */
-enum bpf_stats_type {
-	/* enabled run_time_ns and run_cnt */
-	BPF_STATS_RUN_TIME = 0,
-};
-
 enum bpf_stack_build_id_status {
 	/* user space need an empty entry to identify end of a trace */
 	BPF_STACK_BUILD_ID_EMPTY = 0,
