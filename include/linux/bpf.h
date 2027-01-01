@@ -541,16 +541,6 @@ struct bpf_tramp_progs {
 	int nr_progs;
 };
 
-/* Each call __bpf_prog_enter + call bpf_func + call __bpf_prog_exit is ~50
- * bytes on x86.  Pick a number to fit into BPF_IMAGE_SIZE / 2
- */
-#define BPF_MAX_TRAMP_PROGS 40
-
-struct bpf_tramp_progs {
-	struct bpf_prog *progs[BPF_MAX_TRAMP_PROGS];
-	int nr_progs;
-};
-
 /* Different use cases for BPF trampoline:
  * 1. replace nop at the function entry (kprobe equivalent)
  *    flags = BPF_TRAMP_F_RESTORE_REGS
@@ -580,15 +570,6 @@ u64 notrace __bpf_prog_enter(void);
 void notrace __bpf_prog_exit(struct bpf_prog *prog, u64 start);
 void notrace __bpf_prog_enter_sleepable(void);
 void notrace __bpf_prog_exit_sleepable(void);
-
-struct bpf_ksym {
-	unsigned long		 start;
-	unsigned long		 end;
-	char			 name[KSYM_NAME_LEN];
-	struct list_head	 lnode;
-	struct latch_tree_node	 tnode;
-	bool			 prog;
-};
 
 struct bpf_ksym {
 	unsigned long		 start;
@@ -771,13 +752,6 @@ struct bpf_jit_poke_descriptor {
 	u8 adj_off;
 	u16 reason;
 	u32 insn_idx;
-};
-
-/* reg_type info for ctx arguments */
-struct bpf_ctx_arg_aux {
-	u32 offset;
-	enum bpf_reg_type reg_type;
-	u32 btf_id;
 };
 
 /* reg_type info for ctx arguments */
@@ -1185,36 +1159,6 @@ _out:							\
 #ifdef CONFIG_BPF_SYSCALL
 DECLARE_PER_CPU(int, bpf_prog_active);
 extern struct mutex bpf_stats_enabled_mutex;
-
-/*
- * Block execution of BPF programs attached to instrumentation (perf,
- * kprobes, tracepoints) to prevent deadlocks on map operations as any of
- * these events can happen inside a region which holds a map bucket lock
- * and can deadlock on it.
- *
- * Use the preemption safe inc/dec variants on RT because migrate disable
- * is preemptible on RT and preemption in the middle of the RMW operation
- * might lead to inconsistent state. Use the raw variants for non RT
- * kernels as migrate_disable() maps to preempt_disable() so the slightly
- * more expensive save operation can be avoided.
- */
-static inline void bpf_disable_instrumentation(void)
-{
-	migrate_disable();
-	if (IS_ENABLED(CONFIG_PREEMPT_RT))
-		this_cpu_inc(bpf_prog_active);
-	else
-		__this_cpu_inc(bpf_prog_active);
-}
-
-static inline void bpf_enable_instrumentation(void)
-{
-	if (IS_ENABLED(CONFIG_PREEMPT_RT))
-		this_cpu_dec(bpf_prog_active);
-	else
-		__this_cpu_dec(bpf_prog_active);
-	migrate_enable();
-}
 
 /*
  * Block execution of BPF programs attached to instrumentation (perf,

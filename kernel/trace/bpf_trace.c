@@ -1665,29 +1665,6 @@ tracing_prog_func_proto(enum bpf_func_id func_id, const struct bpf_prog *prog)
 	}
 }
 
-static const struct bpf_func_proto *
-tracing_prog_func_proto(enum bpf_func_id func_id, const struct bpf_prog *prog)
-{
-	switch (func_id) {
-#ifdef CONFIG_NET
-	case BPF_FUNC_skb_output:
-		return &bpf_skb_output_proto;
-	case BPF_FUNC_xdp_output:
-		return &bpf_xdp_output_proto;
-#endif
-	case BPF_FUNC_seq_printf:
-		return prog->expected_attach_type == BPF_TRACE_ITER ?
-		       &bpf_seq_printf_proto :
-		       NULL;
-	case BPF_FUNC_seq_write:
-		return prog->expected_attach_type == BPF_TRACE_ITER ?
-		       &bpf_seq_write_proto :
-		       NULL;
-	default:
-		return raw_tp_prog_func_proto(func_id, prog);
-	}
-}
-
 static bool raw_tp_prog_is_valid_access(int off, int size,
 					enum bpf_access_type type,
 					const struct bpf_prog *prog,
@@ -1723,15 +1700,6 @@ const struct bpf_verifier_ops raw_tracepoint_verifier_ops = {
 
 const struct bpf_prog_ops raw_tracepoint_prog_ops = {
 	.test_run = bpf_prog_test_run_raw_tp,
-};
-
-const struct bpf_verifier_ops tracing_verifier_ops = {
-	.get_func_proto  = tracing_prog_func_proto,
-	.is_valid_access = tracing_prog_is_valid_access,
-};
-
-const struct bpf_prog_ops tracing_prog_ops = {
-	.test_run = bpf_prog_test_run_tracing,
 };
 
 const struct bpf_verifier_ops tracing_verifier_ops = {

@@ -2841,16 +2841,6 @@ static struct bpf_iter_reg netlink_reg_info = {
 	.seq_info		= &netlink_seq_info,
 };
 
-static struct bpf_iter_reg netlink_reg_info = {
-	.target			= "netlink",
-	.ctx_arg_info_size	= 1,
-	.ctx_arg_info		= {
-		{ offsetof(struct bpf_iter__netlink, sk),
-		  PTR_TO_BTF_ID_OR_NULL },
-	},
-	.seq_info		= &netlink_seq_info,
-};
-
 static int __init bpf_iter_register(void)
 {
 	netlink_reg_info.ctx_arg_info[0].btf_id = *btf_netlink_sock_id;

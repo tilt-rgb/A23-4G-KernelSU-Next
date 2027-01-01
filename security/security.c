@@ -60,11 +60,6 @@ static __initconst const char * const builtin_lsm_order = CONFIG_LSM;
 static __initdata struct lsm_info **ordered_lsms;
 static __initdata struct lsm_info *exclusive;
 
-static __initconst const char * const builtin_lsm_order = CONFIG_LSM;
-
-/* Ordered list of LSMs to initialize. */
-static __initdata struct lsm_info **ordered_lsms;
-
 static __initdata bool debug;
 #define init_debug(...)						\
 	do {							\
@@ -199,19 +194,6 @@ static void __init prepare_lsm(struct lsm_info *lsm)
 		}
 
 		lsm_set_blob_sizes(lsm->blobs);
-	}
-}
-
-/* Initialize a given LSM, if it is enabled. */
-static void __init initialize_lsm(struct lsm_info *lsm)
-{
-	if (is_enabled(lsm)) {
-		int ret;
-
-		if ((lsm->flags & LSM_FLAG_EXCLUSIVE) && !exclusive) {
-			exclusive = lsm;
-			init_debug("exclusive chosen: %s\n", lsm->name);
-		}
 	}
 }
 
@@ -378,22 +360,6 @@ static int __init choose_major_lsm(char *str)
 	return 1;
 }
 __setup("security=", choose_major_lsm);
-
-/* Explicitly choose LSM initialization order. */
-static int __init choose_lsm_order(char *str)
-{
-	chosen_lsm_order = str;
-	return 1;
-}
-__setup("lsm=", choose_lsm_order);
-
-/* Enable LSM order debugging. */
-static int __init enable_debug(char *str)
-{
-	debug = true;
-	return 1;
-}
-__setup("lsm.debug", enable_debug);
 
 /* Explicitly choose LSM initialization order. */
 static int __init choose_lsm_order(char *str)
@@ -654,25 +620,6 @@ static void __init lsm_early_task(struct task_struct *task)
 #define DECLARE_LSM_RET_DEFAULT_void(DEFAULT, NAME)
 #define DECLARE_LSM_RET_DEFAULT_int(DEFAULT, NAME) \
 	static const int __maybe_unused LSM_RET_DEFAULT(NAME) = (DEFAULT);
-#define LSM_HOOK(RET, DEFAULT, NAME, ...) \
-	DECLARE_LSM_RET_DEFAULT_##RET(DEFAULT, NAME)
-
-#include <linux/lsm_hook_defs.h>
-#undef LSM_HOOK
-
-/*
- * The default value of the LSM hook is defined in linux/lsm_hook_defs.h and
- * can be accessed with:
- *
- *	LSM_RET_DEFAULT(<hook_name>)
- *
- * The macros below define static constants for the default value of each
- * LSM hook.
- */
-#define LSM_RET_DEFAULT(NAME) (NAME##_default)
-#define DECLARE_LSM_RET_DEFAULT_void(DEFAULT, NAME)
-#define DECLARE_LSM_RET_DEFAULT_int(DEFAULT, NAME) \
-	static const int LSM_RET_DEFAULT(NAME) = (DEFAULT);
 #define LSM_HOOK(RET, DEFAULT, NAME, ...) \
 	DECLARE_LSM_RET_DEFAULT_##RET(DEFAULT, NAME)
 

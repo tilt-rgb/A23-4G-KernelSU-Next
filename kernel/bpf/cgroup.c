@@ -100,17 +100,6 @@ static void bpf_cgroup_link_auto_detach(struct bpf_cgroup_link *link)
 	link->cgroup = NULL;
 }
 
-/* Called when bpf_cgroup_link is auto-detached from dying cgroup.
- * It drops cgroup and bpf_prog refcounts, and marks bpf_link as defunct. It
- * doesn't free link memory, which will eventually be done by bpf_link's
- * release() callback, when its last FD is closed.
- */
-static void bpf_cgroup_link_auto_detach(struct bpf_cgroup_link *link)
-{
-	cgroup_put(link->cgroup);
-	link->cgroup = NULL;
-}
-
 /**
  * cgroup_bpf_release() - put references of all bpf programs and
  *                        release all cgroup bpf data

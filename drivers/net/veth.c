@@ -53,23 +53,6 @@ struct veth_rq_stats {
 	struct u64_stats_sync	syncp;
 };
 
-#define VETH_XDP_TX_BULK_SIZE	16
-
-struct veth_stats {
-	u64	rx_drops;
-	/* xdp */
-	u64	xdp_packets;
-	u64	xdp_bytes;
-	u64	xdp_redirect;
-	u64	xdp_drops;
-	u64	xdp_tx;
-};
-
-struct veth_rq_stats {
-	struct veth_stats	vs;
-	struct u64_stats_sync	syncp;
-};
-
 struct veth_rq {
 	struct napi_struct	xdp_napi;
 	struct net_device	*dev;
@@ -353,36 +336,6 @@ static void veth_stats_rx(struct veth_stats *result, struct net_device *dev)
 	int i;
 
 	result->peer_tq_xdp_xmit_err = 0;
-	result->xdp_packets = 0;
-	result->xdp_tx_err = 0;
-	result->xdp_bytes = 0;
-	result->rx_drops = 0;
-	for (i = 0; i < dev->num_rx_queues; i++) {
-		u64 packets, bytes, drops, xdp_tx_err, peer_tq_xdp_xmit_err;
-		struct veth_rq_stats *stats = &priv->rq[i].stats;
-		unsigned int start;
-
-		do {
-			start = u64_stats_fetch_begin_irq(&stats->syncp);
-			peer_tq_xdp_xmit_err = stats->vs.peer_tq_xdp_xmit_err;
-			xdp_tx_err = stats->vs.xdp_tx_err;
-			packets = stats->vs.xdp_packets;
-			bytes = stats->vs.xdp_bytes;
-			drops = stats->vs.rx_drops;
-		} while (u64_stats_fetch_retry_irq(&stats->syncp, start));
-		result->peer_tq_xdp_xmit_err += peer_tq_xdp_xmit_err;
-		result->xdp_tx_err += xdp_tx_err;
-		result->xdp_packets += packets;
-		result->xdp_bytes += bytes;
-		result->rx_drops += drops;
-	}
-}
-
-static void veth_stats_rx(struct veth_rq_stats *result, struct net_device *dev)
-{
-	struct veth_priv *priv = netdev_priv(dev);
-	int i;
-
 	result->xdp_packets = 0;
 	result->xdp_tx_err = 0;
 	result->xdp_bytes = 0;

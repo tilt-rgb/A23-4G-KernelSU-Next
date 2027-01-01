@@ -98,16 +98,6 @@ static struct bpf_iter_reg bpf_map_reg_info = {
 	.seq_info		= &bpf_map_seq_info,
 };
 
-static struct bpf_iter_reg bpf_map_reg_info = {
-	.target			= "bpf_map",
-	.ctx_arg_info_size	= 1,
-	.ctx_arg_info		= {
-		{ offsetof(struct bpf_iter__bpf_map, map),
-		  PTR_TO_BTF_ID_OR_NULL },
-	},
-	.seq_info		= &bpf_map_seq_info,
-};
-
 static int bpf_iter_attach_map(struct bpf_prog *prog,
 			       union bpf_iter_link_info *linfo,
 			       struct bpf_iter_aux_info *aux)
@@ -170,15 +160,6 @@ int bpf_iter_map_fill_link_info(const struct bpf_iter_aux_info *aux,
 {
 	info->iter.map.map_id = aux->map->id;
 	return 0;
-
-put_map:
-	bpf_map_put_with_uref(map);
-	return err;
-}
-
-static void bpf_iter_detach_map(struct bpf_iter_aux_info *aux)
-{
-	bpf_map_put_with_uref(aux->map);
 }
 
 DEFINE_BPF_ITER_FUNC(bpf_map_elem, struct bpf_iter_meta *meta,

@@ -16,12 +16,6 @@ const struct bpf_verifier_ops bpf_extension_verifier_ops = {
 const struct bpf_prog_ops bpf_extension_prog_ops = {
 };
 
-/* dummy _ops. The verifier will operate on target program's ops. */
-const struct bpf_verifier_ops bpf_extension_verifier_ops = {
-};
-const struct bpf_prog_ops bpf_extension_prog_ops = {
-};
-
 /* btf_vmlinux has ~22k attachable functions. 1k htab is enough. */
 #define TRAMPOLINE_HASH_BITS 10
 #define TRAMPOLINE_TABLE_SIZE (1 << TRAMPOLINE_HASH_BITS)

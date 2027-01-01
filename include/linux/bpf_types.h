@@ -80,17 +80,6 @@ BPF_PROG_TYPE(BPF_PROG_TYPE_LSM, lsm,
 #ifdef CONFIG_FUSE_BPF
 BPF_PROG_TYPE(BPF_PROG_TYPE_FUSE, fuse, struct fuse_bpf_args, struct fuse_bpf_args)
 #endif
-#if defined(CONFIG_BPF_JIT)
-BPF_PROG_TYPE(BPF_PROG_TYPE_STRUCT_OPS, bpf_struct_ops,
-	      void *, void *)
-BPF_PROG_TYPE(BPF_PROG_TYPE_EXT, bpf_extension,
-	      void *, void *)
-#ifdef CONFIG_BPF_LSM
-BPF_PROG_TYPE(BPF_PROG_TYPE_LSM, lsm,
-	       void *, void *)
-#endif /* CONFIG_BPF_LSM */
-#endif
-
 BPF_MAP_TYPE(BPF_MAP_TYPE_ARRAY, array_map_ops)
 BPF_MAP_TYPE(BPF_MAP_TYPE_PERCPU_ARRAY, percpu_array_map_ops)
 BPF_MAP_TYPE(BPF_MAP_TYPE_PROG_ARRAY, prog_array_map_ops)

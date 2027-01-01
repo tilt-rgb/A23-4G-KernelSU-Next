@@ -5462,16 +5462,6 @@ static struct bpf_iter_reg ipv6_route_reg_info = {
 	.seq_info		= &ipv6_route_seq_info,
 };
 
-static struct bpf_iter_reg ipv6_route_reg_info = {
-	.target			= "ipv6_route",
-	.ctx_arg_info_size	= 1,
-	.ctx_arg_info		= {
-		{ offsetof(struct bpf_iter__ipv6_route, rt),
-		  PTR_TO_BTF_ID_OR_NULL },
-	},
-	.seq_info		= &ipv6_route_seq_info,
-};
-
 static int __init bpf_iter_register(void)
 {
 	ipv6_route_reg_info.ctx_arg_info[0].btf_id = *btf_fib6_info_id;

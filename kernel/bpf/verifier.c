@@ -4662,7 +4662,6 @@ static int check_reg_type(struct bpf_verifier_env *env, u32 regno,
 			  enum bpf_arg_type arg_type,
 			  const u32 *arg_btf_id)
 {
-	u32 regno = BPF_REG_1 + arg;
 	struct bpf_reg_state *regs = cur_regs(env), *reg = &regs[regno];
 	enum bpf_reg_type expected, type = reg->type;
 	const struct bpf_reg_types *compatible;
@@ -4764,27 +4763,6 @@ static int check_func_arg(struct bpf_verifier_env *env, u32 arg,
 		goto skip_type_check;
 
 	err = check_reg_type(env, regno, arg_type, fn->arg_btf_id[arg]);
-	if (err)
-		return err;
-
-	if (type == PTR_TO_CTX) {
-		err = check_ctx_reg(env, reg, regno);
-		if (err < 0)
-			return err;
-	}
-
-skip_type_check:
-	if (reg->ref_obj_id) {
-		if (meta->ref_obj_id) {
-			verbose(env, "verifier internal error: more than one arg with ref_obj_id R%d %u %u\n",
-				regno, reg->ref_obj_id,
-				meta->ref_obj_id);
-			return -EFAULT;
-		}
-		meta->ref_obj_id = reg->ref_obj_id;
-	}
-
-	err = check_reg_type(env, regno, compatible);
 	if (err)
 		return err;
 
@@ -4937,48 +4915,6 @@ static bool may_update_sockmap(struct bpf_verifier_env *env, int func_id)
 
 	if (func_id != BPF_FUNC_map_update_elem &&
 	    func_id != BPF_FUNC_map_delete_elem)
-		return false;
-
-	/* It's not possible to get access to a locked struct sock in these
-	 * contexts, so updating is safe.
-	 */
-	switch (type) {
-	case BPF_PROG_TYPE_TRACING:
-		if (eatype == BPF_TRACE_ITER)
-			return true;
-		break;
-	case BPF_PROG_TYPE_SOCK_OPS:
-		/* map_update allowed only via dedicated helpers with event type checks */
-		if (func_id == BPF_FUNC_map_delete_elem)
-			return true;
-		break;
-	case BPF_PROG_TYPE_SOCKET_FILTER:
-	case BPF_PROG_TYPE_SCHED_CLS:
-	case BPF_PROG_TYPE_SCHED_ACT:
-	case BPF_PROG_TYPE_XDP:
-	case BPF_PROG_TYPE_SK_REUSEPORT:
-	case BPF_PROG_TYPE_FLOW_DISSECTOR:
-	case BPF_PROG_TYPE_SK_LOOKUP:
-		return true;
-	default:
-		break;
-	}
-
-	verbose(env, "cannot update sockmap in this context\n");
-	return false;
-}
-
-static bool allow_tail_call_in_subprogs(struct bpf_verifier_env *env)
-{
-	return env->prog->jit_requested && IS_ENABLED(CONFIG_X86_64);
-}
-
-static bool may_update_sockmap(struct bpf_verifier_env *env, int func_id)
-{
-	enum bpf_attach_type eatype = env->prog->expected_attach_type;
-	enum bpf_prog_type type = resolve_prog_type(env->prog);
-
-	if (func_id != BPF_FUNC_map_update_elem)
 		return false;
 
 	/* It's not possible to get access to a locked struct sock in these
@@ -5603,44 +5539,6 @@ record_func_key(struct bpf_verifier_env *env, struct bpf_call_arg_meta *meta,
 	struct bpf_reg_state *regs = cur_regs(env), *reg;
 	struct bpf_map *map = meta->map_ptr;
 	u64 val, max;
-	int err;
-
-	if (func_id != BPF_FUNC_tail_call)
-		return 0;
-	if (!map || map->map_type != BPF_MAP_TYPE_PROG_ARRAY) {
-		verbose(env, "kernel subsystem misconfigured verifier\n");
-		return -EINVAL;
-	}
-
-	reg = &regs[BPF_REG_3];
-	val = reg->var_off.value;
-	max = map->max_entries;
-
-	if (!(register_is_const(reg) && val < max)) {
-		bpf_map_key_store(aux, BPF_MAP_KEY_POISON);
-		return 0;
-	}
-
-	err = mark_chain_precision(env, BPF_REG_3);
-	if (err)
-		return err;
-	if (bpf_map_key_unseen(aux))
-		bpf_map_key_store(aux, val);
-	else if (!bpf_map_key_poisoned(aux) &&
-		  bpf_map_key_immediate(aux) != val)
-		bpf_map_key_store(aux, BPF_MAP_KEY_POISON);
-	return 0;
-}
-
-static int
-record_func_key(struct bpf_verifier_env *env, struct bpf_call_arg_meta *meta,
-		int func_id, int insn_idx)
-{
-	struct bpf_insn_aux_data *aux = &env->insn_aux_data[insn_idx];
-	struct bpf_reg_state *regs = cur_regs(env), *reg;
-	struct bpf_map *map = meta->map_ptr;
-	struct tnum range;
-	u64 val;
 	int err;
 
 	if (func_id != BPF_FUNC_tail_call)
