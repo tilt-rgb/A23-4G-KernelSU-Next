@@ -25,5 +25,12 @@ text-patching همین کرنل سازگار کرد و selftestهای BPF را �
 
 ## اعتبارسنجی
 
-Build موفق `Image`/ماژول‌ها فقط سازگاری کامپایل را نشان می‌دهد. تست اجرای BPF،
-attach برنامه‌های tracing/LSM و تست بوت/عملکرد روی SM-A235F موارد جداگانه‌اند.
+Build کامل `Image modules dtbs` با `CONFIG_DEBUG_INFO_BTF=y` و نیز بدون BTF
+موفق شده است. ابزار host-side `resolve_btfids` از libbpf v6.1 استفاده می‌کند؛
+این نسخه برای BTF دارای `ENUM64` که با pahole جدید ساخته می‌شود لازم است. این
+تغییر فقط ابزار build را به‌روز می‌کند و backend اجرایی ARM64 را اضافه نمی‌کند.
+هشدارهای duplicate BTF type names و section mismatch در `rpm_smd_regulator`
+در خروجی build باقی می‌مانند و جدا از موفقیت لینک‌اند.
+
+Build موفق فقط سازگاری کامپایل را نشان می‌دهد. تست اجرای BPF، attach برنامه‌های
+tracing/LSM و تست بوت/عملکرد روی SM-A235F موارد جداگانه‌اند.
